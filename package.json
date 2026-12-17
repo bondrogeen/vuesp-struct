@@ -1,7 +1,12 @@
 {
   "name": "vuesp-struct",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "main": "./build/index.js",
+  "files": [
+    "build",
+    "src",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc",
     "start": "node example/example.js",

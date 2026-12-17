@@ -7,3 +7,4 @@ export declare class ProtocolParseError extends Error {
 }
 export declare const stripEnumPrefix: (name: string) => string;
 export declare const parseProtocol: (source: string, options?: IParseOptions) => IProtocol;
+export declare const parseSchema: (source: string, options?: IParseOptions) => IProtocol;

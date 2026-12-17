@@ -126,6 +126,21 @@ struct Port {
 - `kind` — `scalar` или `struct`;
 - `descriptions` — необязательная карта «путь → комментарий».
 
+### Standalone-схемы без `enum key`
+
+Для бинарных профилей, которым не нужен ключ сообщения (например, Zigbee-структур),
+есть `parseSchema(source, options?)` — это тот же парсер с `requireKey: false`:
+`enum key` не обязателен, `validateMessageStructs` не вызывается, остальные правила
+и формат результата те же. `parseProtocol` по умолчанию продолжает требовать
+`enum key`; эквивалентный вызов — `parseProtocol(source, { requireKey: false })`.
+
+`StructCodec` для таких структур предоставляет `encodeStruct(name, data?, options?)`,
+`decodeStruct(name, buffer, options?)`, `structSize(name)` и `hasStruct(name)`.
+Они ищут структуру по точному имени (не через `KEY`) и кодируют её без байта ключа.
+Опции `partialArrays`, `countFields`, `strict`, `strictRanges` и `bytesAs` описаны
+в README пакета `vuesp-struct`; по умолчанию поведение `parseProtocol`/`set`/`get`/
+`sizeOf` не меняется.
+
 ## 4. Что генерируется дальше
 
 | Артефакт | Назначение |

@@ -3,3 +3,9 @@ node_modules
 
 # Local-only files
 /AGENTS.md
+
+# Local agent instructions
+.opencode/
+
+# Local OpenSpec workspace
+openspec/

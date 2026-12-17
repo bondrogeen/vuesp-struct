@@ -54,4 +54,5 @@ export interface IProtocol {
 export interface IParseOptions {
   file?: string;
   maxStructSize?: number;
+  requireKey?: boolean;
 }

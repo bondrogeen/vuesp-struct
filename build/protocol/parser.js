@@ -183,6 +183,7 @@ class ProtocolParser {
         this.sizeCache = new Map();
         this.file = options.file;
         this.maxStructSize = options.maxStructSize ?? DEFAULT_MAX_STRUCT_SIZE;
+        this.requireKey = options.requireKey !== false;
         this.tokens = tokenize(source, this.file);
     }
     parse() {
@@ -404,11 +405,11 @@ class ProtocolParser {
         }
     }
     buildProtocol() {
-        const keys = this.enums.KEY;
-        if (!keys)
+        if (this.requireKey && !this.enums.KEY)
             this.fail('не найден enum key (группа KEY)');
         this.validateNoRecursion();
-        this.validateMessageStructs();
+        if (this.requireKey)
+            this.validateMessageStructs();
         const structs = {};
         for (const name of Object.keys(this.structs)) {
             structs[name] = this.buildStruct(name);
@@ -486,7 +487,7 @@ class ProtocolParser {
             walk(name, []);
     }
     validateMessageStructs() {
-        const keys = this.enums.KEY;
+        const keys = this.enums.KEY ?? {};
         for (const key of Object.keys(keys)) {
             const structName = Object.keys(this.structs).find((name) => name.toLowerCase() === key.toLowerCase());
             if (!structName)
@@ -552,4 +553,7 @@ class ProtocolParser {
 }
 export const parseProtocol = (source, options = {}) => {
     return new ProtocolParser(source, options).parse();
+};
+export const parseSchema = (source, options = {}) => {
+    return new ProtocolParser(source, { ...options, requireKey: false }).parse();
 };

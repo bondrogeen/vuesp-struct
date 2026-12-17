@@ -227,6 +227,7 @@ class ProtocolParser {
   private readonly tokens: IToken[];
   private readonly file?: string;
   private readonly maxStructSize: number;
+  private readonly requireKey: boolean;
 
   private index = 0;
 
@@ -241,6 +242,7 @@ class ProtocolParser {
   constructor(source: string, options: IParseOptions = {}) {
     this.file = options.file;
     this.maxStructSize = options.maxStructSize ?? DEFAULT_MAX_STRUCT_SIZE;
+    this.requireKey = options.requireKey !== false;
     this.tokens = tokenize(source, this.file);
   }
 
@@ -504,11 +506,10 @@ class ProtocolParser {
   }
 
   private buildProtocol(): IProtocol {
-    const keys = this.enums.KEY;
-    if (!keys) this.fail('не найден enum key (группа KEY)');
+    if (this.requireKey && !this.enums.KEY) this.fail('не найден enum key (группа KEY)');
 
     this.validateNoRecursion();
-    this.validateMessageStructs();
+    if (this.requireKey) this.validateMessageStructs();
 
     const structs: Record<string, IProtocolStruct> = {};
     for (const name of Object.keys(this.structs)) {
@@ -598,7 +599,7 @@ class ProtocolParser {
   }
 
   private validateMessageStructs(): void {
-    const keys = this.enums.KEY;
+    const keys = this.enums.KEY ?? {};
 
     for (const key of Object.keys(keys)) {
       const structName = Object.keys(this.structs).find((name) => name.toLowerCase() === key.toLowerCase());
@@ -673,4 +674,8 @@ class ProtocolParser {
 
 export const parseProtocol = (source: string, options: IParseOptions = {}): IProtocol => {
   return new ProtocolParser(source, options).parse();
+};
+
+export const parseSchema = (source: string, options: IParseOptions = {}): IProtocol => {
+  return new ProtocolParser(source, { ...options, requireKey: false }).parse();
 };

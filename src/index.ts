@@ -3,9 +3,9 @@ import { StructCodec } from './codec/index.js';
 export default StructCodec;
 
 export { StructCodec, StructCodecError } from './codec/index.js';
-export type { ICodecOptions } from './codec/index.js';
+export type { ICodecOptions, IDecodeStructOptions, IEncodeStructOptions } from './codec/index.js';
 
-export { parseProtocol, ProtocolParseError, stripEnumPrefix } from './protocol/parser.js';
+export { parseProtocol, parseSchema, ProtocolParseError, stripEnumPrefix } from './protocol/parser.js';
 export type {
   IProtocol,
   IProtocolStruct,
